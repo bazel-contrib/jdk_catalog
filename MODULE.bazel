@@ -1,13 +1,16 @@
 module(
     name = "jdk_catalog",
     version = "0.1.2",
-    bazel_compatibility = [">=9.3.0"],
+    bazel_compatibility = [">=8.9.0"],
     compatibility_level = 1,
 )
 
 # Reuse upstream rules_java's repository and toolchain implementations.
 bazel_dep(name = "rules_java", version = "9.9.0")
 bazel_dep(name = "platforms", version = "1.1.0")
+
+# Runs the catalog updater's tests; already in the graph through rules_java.
+bazel_dep(name = "rules_python", version = "1.7.0", dev_dependency = True)
 
 jdks = use_extension("//jdk:extensions.bzl", "jdks")
 

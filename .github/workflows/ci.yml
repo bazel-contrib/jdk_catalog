@@ -15,8 +15,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, macos-26, macos-26-intel, windows-2025]
-        bazel: [9.3.0]
+        os: [ubuntu-26.04, ubuntu-24.04-arm, macos-26, macos-26-intel, windows-2025, windows-11-arm]
+        # The minimum supported version, the oldest Bazel 9 release, and the
+        # development version from .bazelversion.
+        bazel: [8.9.0, 9.3.0, 9.3.3]
     runs-on: ${{ matrix.os }}
     env:
       USE_BAZEL_VERSION: ${{ matrix.bazel }}
@@ -31,6 +33,8 @@ jobs:
         run: bazelisk build //docs:extensions //docs:repositories
       - name: Check generated API reference
         run: python tools/check_api_docs.py
+      - name: Run catalog updater tests
+        run: bazelisk test --test_output=errors //tools:all
       - name: Verify Java 25 compiler and runtime
         working-directory: examples/consuming
         run: bazelisk test --config=java25 --test_arg=25 --test_output=errors //:toolchain_test

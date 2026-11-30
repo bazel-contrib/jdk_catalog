@@ -43,7 +43,7 @@ check availability and arrange mirroring before publication.
 Run the updater's offline regression tests with:
 
 ```sh
-python3 -B -m unittest discover -s tools -p 'update_jdk_catalog_test.py'
+bazelisk test //tools:all
 ```
 
 This updates only `jdk_catalog`; no other module needs a release for a
@@ -73,8 +73,9 @@ bazelisk run --config=java27 //:hello
 The test verifies JDK execution and the matching Java class-file output.
 An explicit test argument also checks the JDK patch version. Root toolchain
 registration makes the selected JDK 25 independent of upstream rules_java pins. CI runs
-these commands on Linux, macOS, and Windows with Bazel 9.3.0. Other
-catalog architectures need validation on corresponding hosts or remote workers.
+these commands on Linux, macOS, and Windows with Bazel 8.9.0, 9.3.0 and 9.3.3.
+Other catalog architectures need validation on corresponding hosts or remote
+workers.
 
 Format Starlark files using `buildifier`. Keep generated documentation in sync
 when changing public docstrings; see [docs/README.md](docs/README.md). Use clear

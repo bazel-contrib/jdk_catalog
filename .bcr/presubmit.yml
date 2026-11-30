@@ -2,7 +2,7 @@ bcr_test_module:
   module_path: examples/consuming
   matrix:
     platform: [ubuntu2404, macos, windows]
-    bazel: [9.3.0]
+    bazel: [8.9.0, 9.3.0]
   tasks:
     toolchain_test:
       name: Verify Java 27 compiler and runtime
@@ -14,5 +14,14 @@ bcr_test_module:
         - //:hello
       test_flags:
         - --config=java27
+      test_targets:
+        - //:toolchain_test
+    toolchain_test_java25:
+      name: Verify Java 25 compiler and runtime
+      platform: ${{ platform }}
+      bazel: ${{ bazel }}
+      test_flags:
+        - --config=java25
+        - --test_arg=25
       test_targets:
         - //:toolchain_test
