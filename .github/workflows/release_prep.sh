@@ -33,7 +33,7 @@ tar -czf "dist/jdk_catalog-${release_tag}.docs.tar.gz" \
   -C bazel-bin/docs extensions.binaryproto repositories.binaryproto
 
 cat <<EOF
-Non-LTS JDK toolchains for Bazel, built on rules_java.
+JDK 25 and 27 toolchains for Bazel, built on rules_java.
 
 Install jdk_catalog ${release_version} using the source archive attached to
 this release. A plain bazel_dep is available after this version is admitted

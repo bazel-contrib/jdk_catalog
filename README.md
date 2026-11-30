@@ -20,27 +20,20 @@ pins does not require releasing either of those projects.
 
 ## Usage
 
-This module is not yet released or published to the Bazel Central Registry.
-For now, add a Git override pinned to a commit whose module name is
-`jdk_catalog`:
+Add the module from the Bazel Central Registry and register its toolchains
+from your root module:
 
 ```starlark
 # MODULE.bazel
 bazel_dep(name = "rules_java", version = "9.9.0")
 bazel_dep(name = "jdk_catalog", version = "0.1.2")
-git_override(
-    module_name = "jdk_catalog",
-    remote = "https://github.com/bazel-contrib/jdk_catalog.git",
-    commit = "<catalog-commit>",
-)
 
 # Root registrations take precedence over rules_java's bundled JDKs.
 register_toolchains("@jdk_catalog//toolchains:all")
 ```
 
-Replace `<catalog-commit>` with the catalog revision to consume. Registering
-from the root is required to prefer this catalog's JDK 25 over upstream
-`rules_java`'s JDK 25, and supports restricted non-root registrations.
+Registering from the root is required to prefer this catalog's JDK 25 over
+upstream `rules_java`'s JDK 25, and supports restricted non-root registrations.
 
 ```
 # .bazelrc
@@ -59,7 +52,7 @@ build:java27 --tool_java_runtime_version=remotejdk_27
 bazelisk build --config=java27 //...
 ```
 
-After a release is admitted to the BCR, the Git override can be removed.
+To test an unreleased commit, add a `git_override` for `jdk_catalog`.
 
 ## Example
 
@@ -81,7 +74,7 @@ bazelisk test --config=java27 --test_arg=27.0.1.1 //:toolchain_test
 ```
 
 Without an argument, the test retains its JDK 27 major-version check. The CI workflow covers
-Linux x86_64, macOS aarch64, and Windows x86_64 with Bazel 9.3.0, the minimum
+Linux x86_64, macOS x86_64 and aarch64, and Windows x86_64 with Bazel 9.3.0, the minimum
 supported version.
 The remaining catalog architectures are not covered by that workflow.
 
@@ -152,7 +145,8 @@ goal is to respond to issues and pull requests within 2–3 weeks; there is no
 guaranteed response time or commercial support. Additional maintainers are
 welcome.
 
-The catalog follows non-LTS JDK releases, whose vendor maintenance windows are
+The catalog provides toolchains for JDK 25, an LTS release, and for the current
+non-LTS release, JDK 27. Vendor maintenance windows for non-LTS releases are
 short. A catalog entry does not extend the vendor's security support. Retiring
 public labels follows the versioning policy in [RELEASING.md](RELEASING.md).
 
