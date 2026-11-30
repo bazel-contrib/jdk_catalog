@@ -81,7 +81,7 @@ bazelisk test --config=java27 --test_arg=27.0.1.1 //:toolchain_test
 ```
 
 Without an argument, the test retains its JDK 27 major-version check. The CI workflow covers
-Linux x86_64, macOS aarch64, and Windows x86_64 with Bazel 9.3.0, the minimum
+Linux x86_64, macOS x86_64 and aarch64, and Windows x86_64 with Bazel 9.3.0, the minimum
 supported version.
 The remaining catalog architectures are not covered by that workflow.
 

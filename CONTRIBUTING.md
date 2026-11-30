@@ -3,7 +3,7 @@
 Open an issue to discuss a new JDK release, platform, or change to the public
 toolchain labels. Small fixes can go directly into a pull request.
 
-Keep this module focused on non-LTS JDK catalogs and reuse `rules_java`'s
+Keep this module focused on JDK archive catalogs and reuse `rules_java`'s
 toolchain machinery. Include the JDK vendor, download URLs, archive layout,
 and verified SHA-256 checksums when updating the catalog. Do not download every
 platform archive just to run a local smoke test.
