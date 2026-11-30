@@ -126,45 +126,12 @@ and reported explicitly. New platforms or JDK majors still need registration
 changes. Review the diff and arrange any missing LTS archive mirroring before
 publication; the script does not publish artifacts or modules.
 
-In the three-module split, a JDK pin refresh requires publishing only
-`jdk_catalog`: the existing `rules_java` split fork and `java_tools` module
-can stay fixed. Consumers using `git_override` must advance their
-`jdk_catalog` commit to adopt the refresh. Vanilla upstream `rules_java` does
-not consume this external LTS catalog. The
-[split consumer example](examples/catalog_split/README.md) demonstrates JDK 25
-and 27 compilation and execution with both companion module commits fixed.
+A JDK pin refresh requires releasing only `jdk_catalog`. Consumers using
+`git_override` must advance their `jdk_catalog` commit to adopt the refresh.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for updater regression tests and further
 validation steps.
 
-## Maintenance and support
-
-David Ostrovsky ([@davido](https://github.com/davido)) and John Cater
-([@katre](https://github.com/katre)) maintain this project on a best-effort
-volunteer basis; David is the point of contact for the Rules Authors SIG. The
-goal is to respond to issues and pull requests within 2–3 weeks; there is no
-guaranteed response time or commercial support. Additional maintainers are
-welcome.
-
-The catalog provides toolchains for JDK 25, an LTS release, and for the current
-non-LTS release, JDK 27. Vendor maintenance windows for non-LTS releases are
-short. A catalog entry does not extend the vendor's security support. Retiring
-public labels follows the versioning policy in [RELEASING.md](RELEASING.md).
-
-## Adding the next non-LTS release
-
-1. Add the archive structs to `jdk/repositories.bzl` (name, `target_compatible_with`,
-   `sha256`, `strip_prefix`, `urls`, `version`), mirroring the JDK 27 entries.
-2. Add a `remote_jdkNN_repos()` macro and call it from `jdk/extensions.bzl`.
-3. List the new repos in `MODULE.bazel` (`use_repo` + `register_toolchains`).
-4. Add the `remotejdk_NN` alias and `toolchain_jdk_NN` to `toolchains/BUILD.bazel`.
-5. Document the vendor's support window and announce any eventual removal as
-   described in [RELEASING.md](RELEASING.md).
-
-## License
-
-Apache License 2.0. See [LICENSE](LICENSE).
-
-## Catalog data and the split prototype
+## Catalog data
 
 The LTS catalog was originally extracted from rules_java
 commit 575fa89. Its Zulu pins now include the November 2026 updates: JDK 8u514,
@@ -196,10 +163,34 @@ rerun the check. Regeneration downloads all configured JDK archives; it is a
 maintainer operation, not a build prerequisite. Do not run it merely to check
 the catalog. The original rules_java generator label forwards here.
 
-The JDK 25 extension reads `jdk/catalog.bzl` directly, so ordinary consumers
-use upstream `rules_java` and need no split prototype. The other LTS majors
-remain pin data for the optional catalog-split prototype, whose `rules_java`
-fork reads this catalog through a normal module dependency.
-Module dependency cycles are supported by Bzlmod: this module continues using
-rules_java's toolchain APIs while its pure catalog file has no loads back into
-rules_java. All prototype consumers must pin the fork using a git override.
+JDK 25 and 27 are the only majors with toolchains in this module. The JDK 8,
+11, 17 and 21 pins are data for the optional
+[catalog-split prototype](examples/catalog_split/README.md).
+
+## Maintenance and support
+
+David Ostrovsky ([@davido](https://github.com/davido)) and John Cater
+([@katre](https://github.com/katre)) maintain this project on a best-effort
+volunteer basis; David is the point of contact for the Rules Authors SIG. The
+goal is to respond to issues and pull requests within 2–3 weeks; there is no
+guaranteed response time or commercial support. Additional maintainers are
+welcome.
+
+The catalog provides toolchains for JDK 25, an LTS release, and for the current
+non-LTS release, JDK 27. Vendor maintenance windows for non-LTS releases are
+short. A catalog entry does not extend the vendor's security support. Retiring
+public labels follows the versioning policy in [RELEASING.md](RELEASING.md).
+
+## Adding the next non-LTS release
+
+1. Add the archive structs to `jdk/repositories.bzl` (name, `target_compatible_with`,
+   `sha256`, `strip_prefix`, `urls`, `version`), mirroring the JDK 27 entries.
+2. Add a `remote_jdkNN_repos()` macro and call it from `jdk/extensions.bzl`.
+3. List the new repos in `MODULE.bazel` (`use_repo` + `register_toolchains`).
+4. Add the `remotejdk_NN` alias and `toolchain_jdk_NN` to `toolchains/BUILD.bazel`.
+5. Document the vendor's support window and announce any eventual removal as
+   described in [RELEASING.md](RELEASING.md).
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

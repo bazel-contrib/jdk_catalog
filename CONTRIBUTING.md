@@ -46,9 +46,11 @@ Run the updater's offline regression tests with:
 python3 -B -m unittest discover -s tools -p 'update_jdk_catalog_test.py'
 ```
 
-This updates only `jdk_catalog`. The split installation's `rules_java` and
-`java_tools` modules do not need a release for a catalog pin refresh. Consumers
-using a pinned `git_override` must advance the `jdk_catalog` commit to adopt it.
+This updates only `jdk_catalog`; no other module needs a release for a
+catalog pin refresh. Consumers using a pinned `git_override` must advance the
+`jdk_catalog` commit to adopt it. The
+[catalog-split example](examples/catalog_split/README.md) covers the prototype's
+`rules_java` and `java_tools` modules.
 
 Use [Bazelisk](https://github.com/bazelbuild/bazelisk) and the checked-in Bazel
 version. From the repository root, build the API documentation:

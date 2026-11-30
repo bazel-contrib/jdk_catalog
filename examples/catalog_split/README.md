@@ -30,3 +30,19 @@ replace its `local_path_override` with a `git_override` for the desired commit.
 
 The upstream pin-refresh work in `rules_java` is separate from this split:
 unmodified upstream rules_java does not read this external LTS catalog.
+
+## How the split works
+
+The prototype splits the Java rules across three modules: a `rules_java`
+fork, a `java_tools` module, and `jdk_catalog`. The fork reads the LTS pins in
+`jdk/catalog.bzl` (JDK 8, 11, 17, 21 and 25) through a normal module
+dependency, so a JDK pin refresh requires publishing only `jdk_catalog`. The
+fork and `java_tools` commits can stay fixed.
+
+Ordinary consumers do not need the split. The `jdk_catalog` JDK 25 extension
+reads `jdk/catalog.bzl` directly and works with upstream `rules_java`.
+
+Bzlmod supports the resulting module dependency cycle: `jdk_catalog` uses
+rules_java's toolchain APIs, while its pure catalog file has no loads back
+into rules_java. All prototype consumers must pin the fork using a git
+override.
