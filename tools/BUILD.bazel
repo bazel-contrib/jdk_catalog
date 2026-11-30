@@ -1,0 +1,23 @@
+load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_test.bzl", "py_test")
+
+py_library(
+    name = "update_jdk_catalog",
+    srcs = ["update_jdk_catalog.py"],
+    imports = ["."],
+)
+
+py_test(
+    name = "update_jdk_catalog_test",
+    size = "small",
+    srcs = ["update_jdk_catalog_test.py"],
+    data = [
+        "//:MODULE.bazel",
+        "//jdk:catalog.bzl",
+        "//jdk:repositories.bzl",
+    ],
+    deps = [
+        ":update_jdk_catalog",
+        "@rules_python//python/runfiles",
+    ],
+)

@@ -17,6 +17,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from python.runfiles import runfiles
+
 import update_jdk_catalog as updater
 
 
@@ -50,8 +52,8 @@ PINS = '''REMOTE_JDK_CONFIGS_LIST = [
 
 class UpdateJdkCatalogTest(unittest.TestCase):
     def test_catalog_pins_and_module_imports_cover_same_platforms(self):
-        root = Path(__file__).resolve().parents[1]
-        module = updater.ast.parse((root / "MODULE.bazel").read_text())
+        files = runfiles.Create()
+        module = updater.ast.parse(Path(files.Rlocation("_main/MODULE.bazel")).read_text())
         imports = next(node.value for node in module.body
                        if isinstance(node, updater.ast.Expr)
                        and isinstance(node.value, updater.ast.ListComp)
@@ -66,7 +68,8 @@ class UpdateJdkCatalogTest(unittest.TestCase):
             ("jdk/catalog.bzl", "REMOTE_JDK_CONFIGS_LIST", "25"),
             ("jdk/repositories.bzl", "_JDK27_CONFIGS", "27"),
         ]:
-            pins = updater.assignment((root / path).read_text(), variable)
+            pins = updater.assignment(Path(files.Rlocation("_main/" + path)).read_text(),
+                                      variable)
             configs = [{k.arg: updater.ast.literal_eval(k.value)
                         for k in pin.keywords} for pin in pins.elts]
             configs = [cfg for cfg in configs if cfg["version"] == version]

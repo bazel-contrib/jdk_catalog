@@ -9,6 +9,9 @@ module(
 bazel_dep(name = "rules_java", version = "9.9.0")
 bazel_dep(name = "platforms", version = "1.1.0")
 
+# Runs the catalog updater's tests; already in the graph through rules_java.
+bazel_dep(name = "rules_python", version = "1.7.0", dev_dependency = True)
+
 jdks = use_extension("//jdk:extensions.bzl", "jdks")
 
 # Keep platform names in sync with jdk/catalog.bzl and jdk/repositories.bzl.

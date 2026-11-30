@@ -43,7 +43,7 @@ check availability and arrange mirroring before publication.
 Run the updater's offline regression tests with:
 
 ```sh
-python3 -B -m unittest discover -s tools -p 'update_jdk_catalog_test.py'
+bazelisk test //tools:all
 ```
 
 This updates only `jdk_catalog`; no other module needs a release for a
