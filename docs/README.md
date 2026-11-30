@@ -35,4 +35,5 @@ the `.binaryproto` files use the standard Stardoc `ModuleInfo` format that the
 This uses Bazel's built-in extractor and adds no documentation dependencies.
 After editing public docstrings, copy the generated `.textproto` outputs to
 this directory. Check the snapshots with `python3 tools/check_api_docs.py`
-from the repository root. CI uses this checker with the pinned Bazel version.
+from the repository root. CI runs this checker on every Bazel version in its
+matrix.

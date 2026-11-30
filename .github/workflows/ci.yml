@@ -16,7 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04, macos-26, macos-26-intel, windows-2025]
-        bazel: [9.3.0]
+        # The minimum supported version, the oldest Bazel 9 release, and the
+        # development version from .bazelversion.
+        bazel: [8.9.0, 9.3.0, 9.3.3]
     runs-on: ${{ matrix.os }}
     env:
       USE_BAZEL_VERSION: ${{ matrix.bazel }}
