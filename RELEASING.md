@@ -1,7 +1,7 @@
 # Releasing
 
-Releases are tagged `v<version>` on GitHub. No version has been admitted to
-the Bazel Central Registry yet.
+Releases are tagged `v<version>` on GitHub and published to the Bazel
+Central Registry.
 
 ## Versioning and support
 
