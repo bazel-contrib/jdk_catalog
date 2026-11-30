@@ -1,0 +1,4 @@
+ignore_directories([
+    "examples/consuming",
+    "examples/catalog_split",
+])
