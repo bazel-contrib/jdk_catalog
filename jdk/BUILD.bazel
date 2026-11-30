@@ -1,6 +1,7 @@
 load(":catalog.bzl", "REMOTE_JDK_CONFIGS_LIST")
-load(":check_catalog.bzl", "validate_configs")
+load(":check_catalog.bzl", "validate_configs", "validate_pins")
 load(":manifest.bzl", "catalog_manifest")
+load(":repositories.bzl", "JDK27_CONFIGS")
 load(":repositories_util.bzl", "FLAT_CONFIGS")
 
 package(default_visibility = ["//visibility:public"])
@@ -14,6 +15,8 @@ exports_files([
 ])
 
 validate_configs()
+
+validate_pins(JDK27_CONFIGS)
 
 filegroup(name = "check_catalog")
 
@@ -29,7 +32,7 @@ catalog_manifest(
             "target_compatible_with",
             "patch_cmds",
         ]}
-        for cfg in REMOTE_JDK_CONFIGS_LIST
+        for cfg in REMOTE_JDK_CONFIGS_LIST + JDK27_CONFIGS
     ]),
 )
 

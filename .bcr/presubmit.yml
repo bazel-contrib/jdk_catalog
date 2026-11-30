@@ -16,3 +16,12 @@ bcr_test_module:
         - --config=java27
       test_targets:
         - //:toolchain_test
+    toolchain_test_java25:
+      name: Verify Java 25 compiler and runtime
+      platform: ${{ platform }}
+      bazel: ${{ bazel }}
+      test_flags:
+        - --config=java25
+        - --test_arg=25
+      test_targets:
+        - //:toolchain_test

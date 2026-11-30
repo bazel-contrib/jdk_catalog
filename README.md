@@ -74,9 +74,9 @@ bazelisk test --config=java27 --test_arg=27.0.1.1 //:toolchain_test
 ```
 
 Without an argument, the test retains its JDK 27 major-version check. The CI workflow covers
-Linux x86_64, macOS x86_64 and aarch64, and Windows x86_64 with Bazel 8.9.0
-(the minimum supported version), 9.3.0 and 9.3.3.
-The remaining catalog architectures are not covered by that workflow.
+Linux, macOS and Windows on both x86_64 and aarch64/ARM64 with Bazel 8.9.0 (the
+minimum supported version), 9.3.0 and 9.3.3. Linux ppc64le, riscv64 and s390x
+are not covered by that workflow.
 
 JDK archives are fetched on demand for selected toolchains; adding the module
 does not require downloading every platform's JDK. The configured repository
@@ -103,7 +103,8 @@ python3 tools/update_jdk_catalog.py --all --dry-run
 # Apply updates and verify archive root directories using partial downloads.
 python3 tools/update_jdk_catalog.py --all --verify-archive-roots
 
-# Check that the LTS pins and their generator inputs agree.
+# Check the LTS pins against their generator inputs and the JDK 27 pins for
+# well-formed checksums.
 bazelisk query //jdk:check_catalog
 ```
 
