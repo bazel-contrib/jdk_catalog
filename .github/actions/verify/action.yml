@@ -1,0 +1,50 @@
+name: Verify
+description: Run the CI checks against a single Bazel version.
+
+inputs:
+  bazel:
+    description: The Bazel version to run with.
+    required: true
+
+# Composite actions require an explicit shell. pwsh is available on every
+# runner and matches the Windows default.
+runs:
+  using: composite
+  steps:
+    - name: Extract API documentation
+      shell: pwsh
+      env:
+        USE_BAZEL_VERSION: ${{ inputs.bazel }}
+      run: bazelisk build //docs:extensions //docs:repositories
+    - name: Check generated API reference
+      shell: pwsh
+      run: python tools/check_api_docs.py
+    - name: Run catalog updater tests
+      shell: pwsh
+      env:
+        USE_BAZEL_VERSION: ${{ inputs.bazel }}
+      run: bazelisk test --test_output=errors //tools:all
+    - name: Verify Java 25 compiler and runtime
+      shell: pwsh
+      working-directory: examples/consuming
+      env:
+        USE_BAZEL_VERSION: ${{ inputs.bazel }}
+      run: bazelisk test --config=java25 --test_arg=25 --test_output=errors //:toolchain_test
+    - name: Verify Java 27 compiler and runtime
+      shell: pwsh
+      working-directory: examples/consuming
+      env:
+        USE_BAZEL_VERSION: ${{ inputs.bazel }}
+      run: bazelisk test --config=java27 --test_output=errors //:toolchain_test
+    - name: Verify numeric runtime selector
+      shell: pwsh
+      working-directory: examples/consuming
+      env:
+        USE_BAZEL_VERSION: ${{ inputs.bazel }}
+      run: bazelisk test --config=java27 --java_runtime_version=27 --test_output=errors //:toolchain_test
+    - name: Run the example
+      shell: pwsh
+      working-directory: examples/consuming
+      env:
+        USE_BAZEL_VERSION: ${{ inputs.bazel }}
+      run: bazelisk run --config=java27 //:hello
