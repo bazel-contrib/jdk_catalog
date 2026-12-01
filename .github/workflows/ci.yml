@@ -16,10 +16,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04, ubuntu-24.04-arm, macos-26, macos-26-intel, windows-2025, windows-11-arm]
-        # The minimum supported version, the oldest Bazel 9 release, and the
-        # development version from .bazelversion.
-        bazel: [8.9.0, 9.3.0, 9.3.3]
+        # The minimum supported version, the oldest Bazel 9 release, the
+        # development version from .bazelversion, and the upcoming Bazel 10
+        # release candidate for forward compatibility.
+        bazel: [8.9.0, 9.3.0, 9.3.3, 10.0.0rc4]
     runs-on: ${{ matrix.os }}
+    # The Bazel 10 release candidate is a forward-compatibility canary, not a
+    # support gate, so a broken or flaky RC must not block pull requests or main.
+    continue-on-error: ${{ matrix.bazel == '10.0.0rc4' }}
     env:
       USE_BAZEL_VERSION: ${{ matrix.bazel }}
     steps:
