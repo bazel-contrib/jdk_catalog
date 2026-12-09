@@ -1,3 +1,4 @@
+load("@rules_python//python:py_binary.bzl", "py_binary")
 load("@rules_python//python:py_library.bzl", "py_library")
 load("@rules_python//python:py_test.bzl", "py_test")
 
@@ -5,6 +6,15 @@ py_library(
     name = "update_jdk_catalog",
     srcs = ["update_jdk_catalog.py"],
     imports = ["."],
+)
+
+# Dogfood the module: `bazel run //tools:update -- --all --dry-run`. The script writes to the
+# workspace via $BUILD_WORKSPACE_DIRECTORY, which `bazel run` sets.
+py_binary(
+    name = "update",
+    srcs = ["update_jdk_catalog.py"],
+    main = "update_jdk_catalog.py",
+    visibility = ["//visibility:public"],
 )
 
 py_test(

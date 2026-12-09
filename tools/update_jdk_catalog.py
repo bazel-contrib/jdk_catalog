@@ -393,7 +393,9 @@ def main(argv=None):
     ap.add_argument("--verify-archive-roots", action="store_true",
                     help="also check each selected archive's root using partial downloads")
     args = ap.parse_args(argv)
-    root = Path(__file__).resolve().parents[1]
+    # Under `bazel run`, cwd is the runfiles sandbox and __file__ points into it, so prefer the
+    # workspace root Bazel exposes. Fall back to the script location for a standalone run.
+    root = Path(os.environ.get("BUILD_WORKSPACE_DIRECTORY") or Path(__file__).resolve().parents[1])
     try:
         configs = ast.literal_eval(assignment(
             (root / "jdk/repositories_util.bzl").read_text(), "_RELEASE_CONFIGS"))
