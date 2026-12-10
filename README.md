@@ -93,8 +93,19 @@ LTS release table and generated pins together, plus the separate JDK 27 pins.
 It supports Azul Zulu, Eclipse Temurin, Microsoft OpenJDK and BellSoft Liberica
 (JDK 27 on Windows ARM64).
 
-Run from the repository root with Python 3.9+ and `curl`. `buildifier` is
-optional; the script uses it when installed.
+Run it through Bazel, which dogfoods this module and needs no system Python. It
+writes back to the workspace via `$BUILD_WORKSPACE_DIRECTORY`. `curl` is still
+required, and `buildifier` is used when installed.
+
+```sh
+# Check for updates without changing files.
+bazel run //tools:update -- --all --dry-run
+
+# Apply updates and verify archive root directories using partial downloads.
+bazel run //tools:update -- --all --verify-archive-roots
+```
+
+The script also runs standalone from the repository root with Python 3.9+:
 
 ```sh
 # Check for updates without changing files.

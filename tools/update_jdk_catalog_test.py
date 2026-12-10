@@ -104,6 +104,21 @@ class UpdateJdkCatalogTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Missing published SHA-256"):
                 updater.bellsoft_build("27")
 
+    def test_bellsoft_picks_newest_when_multiple_ga_builds(self):
+        builds = [
+            {"GA": True, "bundleType": "jdk", "featureVersion": 27,
+             "version": "27.0.1.0.3+5", "filename": "psu.zip"},
+            {"GA": True, "bundleType": "jdk", "featureVersion": 27,
+             "version": "27.0.1.1+5", "filename": "cspu.zip"},
+        ]
+        release = {"assets": [{"name": "cspu.zip",
+                               "browser_download_url": "https://example.test/cspu.zip",
+                               "digest": "sha256:" + "c" * 64}]}
+        with (patch.object(updater, "curl_json", side_effect=[builds, release]),
+              patch.object(updater, "archive_root", return_value="jdk-27.0.1.1")):
+            self.assertEqual(updater.bellsoft_build("27"),
+                             ("https://example.test/cspu.zip", "jdk-27.0.1.1", "c" * 64))
+
     def test_common_release_waits_for_all_configured_architectures(self):
         releases = [
             {"release_name": "jdk-25.0.5.1+2", "binaries": [{"architecture": "ppc64le"}]},
