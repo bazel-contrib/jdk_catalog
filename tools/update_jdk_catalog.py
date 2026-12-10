@@ -130,6 +130,12 @@ def temurin_build(java_version, arch):
     return pkg["link"].replace("%2B", "+"), assets[0]["release_name"], pkg["checksum"]
 
 
+def _liberica_version_key(build):
+    """Order BellSoft version strings such as 27.0.1.1+5 for comparison."""
+    core, _, build_num = build["version"].partition("+")
+    return [int(part) for part in core.split(".")], int(build_num or 0)
+
+
 def bellsoft_build(java_version):
     """The full Liberica JDK for Windows ARM64, matching Bazel's provider."""
     query = urlencode({
@@ -139,9 +145,11 @@ def bellsoft_build(java_version):
     })
     builds = [b for b in curl_json("https://api.bell-sw.com/v1/liberica/releases?" + query)
               if b["GA"] and b["bundleType"] == "jdk" and b["featureVersion"] == int(java_version)]
-    if len(builds) != 1:
-        raise ValueError(f"Expected one Liberica JDK {java_version} Windows ARM64 build")
-    build = builds[0]
+    if not builds:
+        raise ValueError(f"No Liberica JDK {java_version} Windows ARM64 build found")
+    # BellSoft may return several GA builds for a feature version (a CSPU and a
+    # parallel PSU line). Pick the newest.
+    build = max(builds, key=_liberica_version_key)
     # BellSoft's discovery response exposes SHA-1; the published GitHub release
     # asset metadata supplies the SHA-256 required by remote_java_repository.
     release = curl_json("https://api.github.com/repos/bell-sw/Liberica/releases/tags/"
