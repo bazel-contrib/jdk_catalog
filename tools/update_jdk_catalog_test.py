@@ -136,6 +136,57 @@ class UpdateJdkCatalogTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "No common Temurin"):
                 updater.common_temurin_release("25", ["ppc64le", "riscv64"])
 
+    def test_microsoft_accepts_legacy_and_revised_package_names(self):
+        vendors = {"microsoft": {"platforms": {"windows": ["arm64"]}}}
+        for release in ["11.0.33.1", "11.0.33.1-1"]:
+            with self.subTest(release=release):
+                url = ("https://aka.ms/download-jdk/microsoft-jdk-"
+                       + release + "-windows-aarch64.zip")
+                page = f'<a href="{url}">ZIP</a>'
+                prefix = "jdk-11.0.33.1+1"
+                with (patch.object(updater, "curl_text", side_effect=[page, "a" * 64]) as fetch,
+                      patch.object(updater, "archive_root", return_value=prefix) as root):
+                    pins, releases, overrides = updater.fetch_lts("11", vendors)
+                self.assertEqual(pins["remotejdk11_win_arm64"], dict(
+                    url=url, strip_prefix=prefix, sha256="a" * 64))
+                self.assertEqual(releases, {("11", "microsoft"): release})
+                self.assertEqual(overrides, {"remotejdk11_win_arm64": prefix})
+                self.assertEqual(fetch.call_args_list[1].args,
+                                 (url + ".sha256sum.txt",))
+                root.assert_called_once_with(url, "zip")
+
+    def test_microsoft_orders_java_versions_and_package_revisions_numerically(self):
+        vendors = {"microsoft": {"platforms": {"windows": ["arm64"]}}}
+        base = "https://aka.ms/download-jdk/microsoft-jdk-"
+        for versions, expected in [
+            (["11.0.9-99", "11.0.33.1"], "11.0.33.1"),
+            (["11.0.33.1-2", "11.0.33.1-10"], "11.0.33.1-10"),
+            (["11.0.33.1-1", "11.0.33.1"], "11.0.33.1-1"),
+        ]:
+            with self.subTest(versions=versions):
+                page = "".join(f"<a href='{base}{v}-windows-aarch64.zip'>ZIP</a>"
+                               for v in versions)
+                page += (f'<a href="{base}11.0.99-windows-x64.zip">x64</a>'
+                         f'<a href="{base}17.0.99-windows-aarch64.zip">JDK 17</a>'
+                         f'<a href="{base}11.0.99-windows-aarch64.zip.sig">sig</a>')
+                runtime_version = expected.split("-")[0]
+                with (patch.object(updater, "curl_text", side_effect=[page, "a" * 64]),
+                      patch.object(updater, "archive_root",
+                                   return_value=f"jdk-{runtime_version}+1")):
+                    pins, releases, _ = updater.fetch_lts("11", vendors)
+                self.assertEqual(releases["11", "microsoft"], expected)
+                self.assertEqual(pins["remotejdk11_win_arm64"]["url"],
+                                 base + expected + "-windows-aarch64.zip")
+
+    def test_microsoft_rejects_archive_for_a_different_runtime_version(self):
+        vendors = {"microsoft": {"platforms": {"windows": ["arm64"]}}}
+        page = ('<a href="https://aka.ms/download-jdk/'
+                'microsoft-jdk-11.0.33.1-1-windows-aarch64.zip">ZIP</a>')
+        with (patch.object(updater, "curl_text", side_effect=[page, "a" * 64]),
+              patch.object(updater, "archive_root", return_value="jdk-11.0.32+1")):
+            with self.assertRaisesRegex(ValueError, "Unexpected Microsoft archive root"):
+                updater.fetch_lts("11", vendors)
+
     def test_generator_update_preserves_comments_and_platforms(self):
         result = updater.replace_source_values(
             SOURCE, {("17", "zulu"): "17.70.201-ca-jdk17.0.21.1"},
