@@ -133,9 +133,9 @@ REMOTE_JDK_CONFIGS_LIST = [
     struct(
         name = "remotejdk11_win_arm64",
         target_compatible_with = ["@platforms//os:windows", "@platforms//cpu:arm64"],
-        sha256 = "8465210c214c4e96e1b88652e2f2073816ff0785adaad6c28c23e9ddd292bab8",
+        sha256 = "5a4a0f5448da11c756a7d45e2030d3063bce78d05630b16129c326dacea3d7da",
         strip_prefix = "jdk-11.0.33.1+1",
-        urls = ["https://aka.ms/download-jdk/microsoft-jdk-11.0.33.1-windows-aarch64.zip", "https://mirror.bazel.build/aka.ms/download-jdk/microsoft-jdk-11.0.33.1-windows-aarch64.zip"],
+        urls = ["https://aka.ms/download-jdk/microsoft-jdk-11.0.33.1-1-windows-aarch64.zip", "https://mirror.bazel.build/aka.ms/download-jdk/microsoft-jdk-11.0.33.1-1-windows-aarch64.zip"],
         version = "11",
     ),
     struct(
