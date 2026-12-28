@@ -2,7 +2,6 @@ module(
     name = "jdk_catalog",
     version = "0.1.2",
     bazel_compatibility = [">=8.9.0"],
-    compatibility_level = 1,
 )
 
 # Reuse upstream rules_java's repository and toolchain implementations.
