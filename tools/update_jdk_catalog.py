@@ -289,17 +289,21 @@ def fetch_lts(major, vendors):
         elif vendor == "microsoft":
             if platforms != [("windows", "arm64")]:
                 raise ValueError("Only Microsoft Windows ARM64 is supported")
-            versions = set(re.findall(
-                rf"microsoft-jdk-({major}(?:\.\d+)+)-windows-aarch64\.zip",
-                curl_text(MICROSOFT_DOWNLOADS)))
-            if not versions:
+            downloads = re.findall(
+                rf'''href=["'](https://aka\.ms/download-jdk/microsoft-jdk-'''
+                rf'''({major}(?:\.\d+)+)(?:-(\d+))?-windows-aarch64\.zip)["']''',
+                curl_text(MICROSOFT_DOWNLOADS))
+            if not downloads:
                 raise ValueError(f"No Microsoft JDK {major} Windows ARM64 download found")
-            release = max(versions, key=lambda v: tuple(map(int, v.split("."))))
-            url = f"https://aka.ms/download-jdk/microsoft-jdk-{release}-windows-aarch64.zip"
+            url, runtime_version, revision = max(
+                downloads, key=lambda d: (tuple(map(int, d[1].split("."))), int(d[2] or 0)))
+            # Keep the package revision in the generator's download filename, but
+            # check the archive root against the Java runtime version alone.
+            release = runtime_version + ("-" + revision if revision else "")
             sha = curl_text(url + ".sha256sum.txt").split()[0]
             # The filename omits the build number used in the archive root.
             prefix = archive_root(url, "zip")
-            if not prefix.startswith(f"jdk-{release}+"):
+            if not prefix.startswith(f"jdk-{runtime_version}+"):
                 raise ValueError(f"Unexpected Microsoft archive root: {prefix}")
             name = repo_name(major, "windows", "arm64")
             pins[name] = dict(url=url, strip_prefix=prefix, sha256=sha)

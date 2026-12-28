@@ -48,7 +48,7 @@ _RELEASE_CONFIGS = {
             },
         },
         "microsoft": {
-            "release": "11.0.33.1",
+            "release": "11.0.33.1-1",
             "platforms": {
                 "windows": ["arm64"],
             },
